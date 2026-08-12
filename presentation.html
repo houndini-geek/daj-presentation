@@ -1,0 +1,1704 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Présentation DAJ - Gestion des Dossiers Juridiques</title>
+    <meta name="description" content="Présentation interactive de la plateforme de gestion des dossiers pour la Direction des Affaires Juridiques (DAJ).">
+    
+    <!-- Google Fonts -->
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700&family=Outfit:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+    
+    <style>
+        /* CSS RESET & VARIABLES */
+        :root {
+            /* Dark Theme Variables */
+            --bg-gradient: linear-gradient(135deg, #0b0f19 0%, #06090f 100%);
+            --slide-bg: rgba(13, 20, 35, 0.65);
+            --border-color: rgba(255, 255, 255, 0.08);
+            --text-main: #f3f4f6;
+            --text-muted: #9ca3af;
+            --primary: #3b82f6;
+            --primary-glow: rgba(59, 130, 246, 0.45);
+            --secondary: #8b5cf6;
+            --secondary-glow: rgba(139, 92, 246, 0.45);
+            --accent: #10b981;
+            --accent-glow: rgba(16, 185, 129, 0.35);
+            --danger: #ef4444;
+            --glass-bg: rgba(15, 23, 42, 0.6);
+            --glass-shadow: rgba(0, 0, 0, 0.5);
+            --card-hover: rgba(255, 255, 255, 0.02);
+            --transition: all 0.4s cubic-bezier(0.16, 1, 0.3, 1);
+        }
+
+        [data-theme="light"] {
+            /* Light Theme Variables */
+            --bg-gradient: linear-gradient(135deg, #f0f4f8 0%, #e2e8f0 100%);
+            --slide-bg: rgba(255, 255, 255, 0.85);
+            --border-color: rgba(0, 0, 0, 0.08);
+            --text-main: #1e293b;
+            --text-muted: #64748b;
+            --primary: #2563eb;
+            --primary-glow: rgba(37, 99, 235, 0.2);
+            --secondary: #7c3aed;
+            --secondary-glow: rgba(124, 58, 237, 0.2);
+            --accent: #059669;
+            --accent-glow: rgba(5, 150, 105, 0.2);
+            --danger: #dc2626;
+            --glass-bg: rgba(248, 250, 252, 0.85);
+            --glass-shadow: rgba(15, 23, 42, 0.08);
+            --card-hover: rgba(0, 0, 0, 0.01);
+        }
+
+        * {
+            box-sizing: border-box;
+            margin: 0;
+            padding: 0;
+        }
+
+        body {
+            font-family: 'Inter', sans-serif;
+            background: var(--bg-gradient);
+            color: var(--text-main);
+            min-height: 100vh;
+            overflow: hidden;
+            display: flex;
+            flex-direction: column;
+            justify-content: space-between;
+            transition: background 0.5s ease;
+        }
+
+        h1, h2, h3, h4, .font-display {
+            font-family: 'Outfit', sans-serif;
+            font-weight: 700;
+            letter-spacing: -0.02em;
+        }
+
+        /* BACKGROUND FLOATING GRADIENTS */
+        .ambient-glow {
+            position: absolute;
+            width: 500px;
+            height: 500px;
+            border-radius: 50%;
+            background: radial-gradient(circle, var(--primary-glow) 0%, transparent 70%);
+            top: -10%;
+            left: -10%;
+            z-index: -1;
+            filter: blur(80px);
+            pointer-events: none;
+            animation: pulse-glow 15s infinite alternate ease-in-out;
+        }
+
+        .ambient-glow-2 {
+            position: absolute;
+            width: 600px;
+            height: 600px;
+            border-radius: 50%;
+            background: radial-gradient(circle, var(--secondary-glow) 0%, transparent 70%);
+            bottom: -10%;
+            right: -10%;
+            z-index: -1;
+            filter: blur(100px);
+            pointer-events: none;
+            animation: pulse-glow-2 20s infinite alternate ease-in-out;
+        }
+
+        @keyframes pulse-glow {
+            0% { transform: translate(0, 0) scale(1); opacity: 0.6; }
+            100% { transform: translate(50px, 30px) scale(1.1); opacity: 0.9; }
+        }
+        @keyframes pulse-glow-2 {
+            0% { transform: translate(0, 0) scale(1.1); opacity: 0.6; }
+            100% { transform: translate(-40px, -40px) scale(0.9); opacity: 0.8; }
+        }
+
+        /* HEADER & NAVIGATION BAR */
+        header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            padding: 1.5rem 3rem;
+            z-index: 10;
+        }
+
+        .logo-container {
+            display: flex;
+            align-items: center;
+            gap: 0.75rem;
+        }
+
+        .logo-badge {
+            background: linear-gradient(135deg, var(--primary) 0%, var(--secondary) 100%);
+            color: #fff;
+            font-family: 'Outfit', sans-serif;
+            font-weight: 800;
+            padding: 0.5rem 0.8rem;
+            border-radius: 8px;
+            font-size: 1.1rem;
+            letter-spacing: 0.05em;
+            box-shadow: 0 4px 12px var(--primary-glow);
+        }
+
+        .logo-text {
+            font-size: 1.1rem;
+            font-weight: 600;
+            opacity: 0.9;
+        }
+
+        .controls-top {
+            display: flex;
+            gap: 0.75rem;
+        }
+
+        .btn-icon {
+            background: var(--glass-bg);
+            border: 1px solid var(--border-color);
+            color: var(--text-main);
+            border-radius: 50%;
+            width: 42px;
+            height: 42px;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            cursor: pointer;
+            transition: var(--transition);
+            box-shadow: 0 4px 6px var(--glass-shadow);
+        }
+
+        .btn-icon:hover {
+            transform: translateY(-2px);
+            border-color: var(--primary);
+            box-shadow: 0 6px 14px var(--primary-glow);
+        }
+
+        .btn-icon svg {
+            width: 20px;
+            height: 20px;
+            fill: currentColor;
+        }
+
+        /* PRESENTATION STAGE & SLIDES */
+        main {
+            flex-grow: 1;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            padding: 1rem 3rem;
+            position: relative;
+        }
+
+        .slides-container {
+            position: relative;
+            width: 100%;
+            max-width: 1100px;
+            height: 600px;
+            perspective: 1000px;
+        }
+
+        .slide {
+            position: absolute;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            background: var(--slide-bg);
+            backdrop-filter: blur(16px);
+            -webkit-backdrop-filter: blur(16px);
+            border: 1px solid var(--border-color);
+            border-radius: 24px;
+            padding: 3rem;
+            box-shadow: 0 20px 50px var(--glass-shadow);
+            opacity: 0;
+            visibility: hidden;
+            transform: translate3d(0, 30px, -50px) rotateX(-5deg);
+            transition: opacity 0.6s cubic-bezier(0.16, 1, 0.3, 1),
+                        visibility 0.6s cubic-bezier(0.16, 1, 0.3, 1),
+                        transform 0.6s cubic-bezier(0.16, 1, 0.3, 1);
+            display: flex;
+            flex-direction: column;
+            justify-content: space-between;
+            overflow: hidden;
+        }
+
+        .slide.active {
+            opacity: 1;
+            visibility: visible;
+            transform: translate3d(0, 0, 0) rotateX(0deg);
+            z-index: 5;
+        }
+
+        .slide.previous {
+            transform: translate3d(0, -30px, -50px) rotateX(5deg);
+        }
+
+        /* SLIDE INTERNALS */
+        .slide-header {
+            margin-bottom: 2rem;
+        }
+
+        .slide-tag {
+            font-size: 0.85rem;
+            text-transform: uppercase;
+            letter-spacing: 0.15em;
+            color: var(--primary);
+            font-weight: 700;
+            margin-bottom: 0.5rem;
+            display: block;
+        }
+
+        .slide-title {
+            font-size: 2.25rem;
+            line-height: 1.2;
+            background: linear-gradient(135deg, var(--text-main) 30%, var(--text-muted) 100%);
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+        }
+
+        .slide-content {
+            flex-grow: 1;
+            display: flex;
+            flex-direction: column;
+            justify-content: center;
+        }
+
+        /* TITLE SLIDE (SLIDE 1) */
+        .slide-title-layout {
+            text-align: center;
+            justify-content: center;
+            align-items: center;
+            height: 100%;
+        }
+
+        .main-hero-title {
+            font-size: 3.5rem;
+            line-height: 1.15;
+            margin-bottom: 1.5rem;
+            font-weight: 800;
+            background: linear-gradient(135deg, var(--text-main) 10%, var(--primary) 50%, var(--secondary) 100%);
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+            animation: hero-title-glow 3s ease infinite alternate;
+        }
+
+        .main-subtitle {
+            font-size: 1.35rem;
+            color: var(--text-muted);
+            max-width: 600px;
+            margin-bottom: 3rem;
+            line-height: 1.6;
+        }
+
+        .presentation-meta {
+            display: flex;
+            gap: 2rem;
+            font-size: 0.9rem;
+            color: var(--text-muted);
+            border-top: 1px solid var(--border-color);
+            padding-top: 1.5rem;
+            width: 80%;
+            justify-content: center;
+        }
+
+        .meta-item {
+            display: flex;
+            align-items: center;
+            gap: 0.5rem;
+        }
+
+        .meta-item svg {
+            width: 16px;
+            height: 16px;
+            opacity: 0.7;
+        }
+
+        /* CHALLENGES SLIDE (SLIDE 2) */
+        .comparison-grid {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 2rem;
+            height: 100%;
+            align-items: stretch;
+        }
+
+        .comp-card {
+            border: 1px solid var(--border-color);
+            border-radius: 16px;
+            padding: 2rem;
+            background: rgba(255, 255, 255, 0.01);
+            transition: var(--transition);
+            display: flex;
+            flex-direction: column;
+            gap: 1.25rem;
+        }
+
+        .comp-card:hover {
+            transform: translateY(-5px);
+            background: var(--card-hover);
+        }
+
+        .comp-card.before {
+            border-left: 4px solid var(--danger);
+        }
+
+        .comp-card.after {
+            border-left: 4px solid var(--accent);
+            background: rgba(16, 185, 129, 0.02);
+        }
+
+        .comp-card h3 {
+            font-size: 1.35rem;
+            display: flex;
+            align-items: center;
+            gap: 0.5rem;
+        }
+
+        .comp-card.before h3 { color: var(--danger); }
+        .comp-card.after h3 { color: var(--accent); }
+
+        .comp-list {
+            list-style: none;
+            display: flex;
+            flex-direction: column;
+            gap: 0.75rem;
+        }
+
+        .comp-list li {
+            font-size: 0.95rem;
+            color: var(--text-muted);
+            position: relative;
+            padding-left: 1.5rem;
+            line-height: 1.4;
+        }
+
+        .comp-list li::before {
+            content: "•";
+            position: absolute;
+            left: 0.25rem;
+            font-size: 1.2rem;
+        }
+
+        .comp-card.before .comp-list li::before { color: var(--danger); }
+        .comp-card.after .comp-list li::before { content: "✓"; color: var(--accent); font-size: 0.95rem; font-weight: bold; }
+
+        /* FEATURE OVERVIEW (SLIDE 3) */
+        .features-grid {
+            display: grid;
+            grid-template-columns: repeat(4, 1fr);
+            gap: 1.5rem;
+        }
+
+        .feat-card {
+            background: rgba(255, 255, 255, 0.01);
+            border: 1px solid var(--border-color);
+            border-radius: 16px;
+            padding: 1.75rem;
+            transition: var(--transition);
+            display: flex;
+            flex-direction: column;
+            gap: 1rem;
+        }
+
+        .feat-card:hover {
+            transform: translateY(-5px);
+            border-color: var(--primary);
+            box-shadow: 0 10px 25px rgba(59, 130, 246, 0.1);
+        }
+
+        .feat-icon-wrapper {
+            width: 48px;
+            height: 48px;
+            border-radius: 12px;
+            background: rgba(59, 130, 246, 0.1);
+            color: var(--primary);
+            display: flex;
+            justify-content: center;
+            align-items: center;
+        }
+
+        .feat-card:nth-child(2) .feat-icon-wrapper {
+            background: rgba(139, 92, 246, 0.1);
+            color: var(--secondary);
+        }
+
+        .feat-card:nth-child(3) .feat-icon-wrapper {
+            background: rgba(16, 185, 129, 0.1);
+            color: var(--accent);
+        }
+
+        .feat-card:nth-child(4) .feat-icon-wrapper {
+            background: rgba(239, 68, 68, 0.1);
+            color: var(--danger);
+        }
+
+        .feat-card h3 {
+            font-size: 1.2rem;
+            font-weight: 600;
+        }
+
+        .feat-card p {
+            font-size: 0.88rem;
+            color: var(--text-muted);
+            line-height: 1.5;
+        }
+
+        /* INTERACTIVE SHOWCASE (SLIDE 4) */
+        .showcase-layout {
+            display: grid;
+            grid-template-columns: 280px 1fr;
+            gap: 2rem;
+            height: 380px;
+        }
+
+        .showcase-tabs {
+            display: flex;
+            flex-direction: column;
+            gap: 0.75rem;
+        }
+
+        .tab-btn {
+            background: rgba(255, 255, 255, 0.02);
+            border: 1px solid var(--border-color);
+            color: var(--text-muted);
+            padding: 1rem 1.25rem;
+            border-radius: 12px;
+            text-align: left;
+            font-family: 'Outfit', sans-serif;
+            font-weight: 600;
+            font-size: 0.95rem;
+            cursor: pointer;
+            transition: var(--transition);
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+        }
+
+        .tab-btn:hover {
+            color: var(--text-main);
+            border-color: var(--primary);
+        }
+
+        .tab-btn.active {
+            background: linear-gradient(135deg, var(--primary) 0%, rgba(59, 130, 246, 0.1) 100%);
+            border-color: var(--primary);
+            color: #fff;
+            box-shadow: 0 4px 12px rgba(59, 130, 246, 0.15);
+        }
+
+        .tab-arrow {
+            opacity: 0;
+            transform: translateX(-5px);
+            transition: var(--transition);
+        }
+
+        .tab-btn.active .tab-arrow {
+            opacity: 1;
+            transform: translateX(0);
+        }
+
+        .mockup-display {
+            background: #0d1321;
+            border: 1px solid var(--border-color);
+            border-radius: 16px;
+            overflow: hidden;
+            display: flex;
+            flex-direction: column;
+            box-shadow: inset 0 2px 8px rgba(0,0,0,0.8);
+        }
+
+        .mockup-header {
+            background: #070a12;
+            padding: 0.5rem 1rem;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            border-bottom: 1px solid var(--border-color);
+        }
+
+        .mockup-dots {
+            display: flex;
+            gap: 0.4rem;
+        }
+
+        .mockup-dot {
+            width: 8px;
+            height: 8px;
+            border-radius: 50%;
+            background: #4b5563;
+        }
+
+        .mockup-dot.red { background: #ef4444; }
+        .mockup-dot.yellow { background: #f59e0b; }
+        .mockup-dot.green { background: #10b981; }
+
+        .mockup-address {
+            background: #1e293b;
+            color: #94a3b8;
+            font-size: 0.75rem;
+            padding: 0.2rem 3rem;
+            border-radius: 4px;
+            text-align: center;
+            min-width: 250px;
+        }
+
+        .mockup-body {
+            flex-grow: 1;
+            padding: 1.25rem;
+            overflow-y: auto;
+            position: relative;
+        }
+
+        /* Mockup screens styling */
+        .mock-screen {
+            display: none;
+            animation: fadeIn 0.4s ease forwards;
+            height: 100%;
+        }
+
+        .mock-screen.active {
+            display: flex;
+            flex-direction: column;
+            gap: 1rem;
+        }
+
+        .mock-grid {
+            display: grid;
+            grid-template-columns: repeat(3, 1fr);
+            gap: 0.75rem;
+        }
+
+        .mock-card {
+            background: #111827;
+            border: 1px solid rgba(255,255,255,0.05);
+            border-radius: 8px;
+            padding: 0.75rem;
+        }
+
+        .mock-card-label {
+            font-size: 0.65rem;
+            color: #9ca3af;
+            text-transform: uppercase;
+        }
+
+        .mock-card-val {
+            font-size: 1.15rem;
+            font-weight: 700;
+            color: #3b82f6;
+            margin-top: 0.25rem;
+        }
+
+        .mock-table {
+            width: 100%;
+            border-collapse: collapse;
+            font-size: 0.75rem;
+        }
+
+        .mock-table th, .mock-table td {
+            text-align: left;
+            padding: 0.4rem;
+            border-bottom: 1px solid rgba(255,255,255,0.05);
+        }
+
+        .mock-badge {
+            background: rgba(16, 185, 129, 0.2);
+            color: #10b981;
+            padding: 0.1rem 0.4rem;
+            border-radius: 4px;
+            font-size: 0.65rem;
+        }
+
+        /* ARCHITECTURE SLIDE (SLIDE 5) */
+        .stack-layout {
+            display: flex;
+            flex-direction: column;
+            justify-content: center;
+            height: 100%;
+            gap: 2rem;
+        }
+
+        .diagram-container {
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            position: relative;
+            padding: 0 2rem;
+        }
+
+        .diagram-node {
+            background: var(--glass-bg);
+            border: 1px solid var(--border-color);
+            padding: 1.25rem;
+            border-radius: 16px;
+            width: 180px;
+            text-align: center;
+            box-shadow: 0 8px 16px rgba(0,0,0,0.15);
+            transition: var(--transition);
+            cursor: pointer;
+            z-index: 2;
+        }
+
+        .diagram-node:hover {
+            transform: scale(1.05);
+            border-color: var(--primary);
+            box-shadow: 0 12px 24px var(--primary-glow);
+        }
+
+        .diagram-node.active {
+            border-color: var(--secondary);
+            box-shadow: 0 12px 24px var(--secondary-glow);
+        }
+
+        .diagram-node-title {
+            font-family: 'Outfit', sans-serif;
+            font-weight: 600;
+            font-size: 1rem;
+            margin-bottom: 0.35rem;
+        }
+
+        .diagram-node-subtitle {
+            font-size: 0.75rem;
+            color: var(--text-muted);
+        }
+
+        .diagram-arrow-connector {
+            flex-grow: 1;
+            height: 2px;
+            background: linear-gradient(90deg, var(--primary) 0%, var(--secondary) 100%);
+            position: relative;
+            margin: 0 0.5rem;
+        }
+
+        .diagram-arrow-connector::after {
+            content: "";
+            position: absolute;
+            right: 0;
+            top: -4px;
+            width: 0;
+            height: 0;
+            border-top: 5px solid transparent;
+            border-bottom: 5px solid transparent;
+            border-left: 8px solid var(--secondary);
+        }
+
+        .architecture-explanation-panel {
+            background: rgba(255,255,255,0.02);
+            border: 1px solid var(--border-color);
+            border-radius: 12px;
+            padding: 1rem 1.5rem;
+            font-size: 0.9rem;
+            color: var(--text-muted);
+            min-height: 80px;
+            transition: var(--transition);
+        }
+
+        .architecture-explanation-panel h4 {
+            color: var(--text-main);
+            margin-bottom: 0.25rem;
+        }
+
+        /* SECURITY SLIDE (SLIDE 6) */
+        .security-layout {
+            display: grid;
+            grid-template-columns: 1fr 1.2fr;
+            gap: 2rem;
+            align-items: center;
+        }
+
+        .security-badge-showcase {
+            background: radial-gradient(circle, rgba(139, 92, 246, 0.1) 0%, rgba(59, 130, 246, 0.02) 80%);
+            border: 1px solid var(--border-color);
+            border-radius: 20px;
+            padding: 3rem;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            justify-content: center;
+            text-align: center;
+            gap: 1.5rem;
+        }
+
+        .security-shield-icon {
+            color: var(--secondary);
+            animation: float 4s ease-in-out infinite;
+        }
+
+        @keyframes float {
+            0% { transform: translateY(0px); }
+            50% { transform: translateY(-10px); }
+            100% { transform: translateY(0px); }
+        }
+
+        .security-bullets {
+            display: flex;
+            flex-direction: column;
+            gap: 1.5rem;
+        }
+
+        .sec-bullet {
+            display: flex;
+            gap: 1rem;
+        }
+
+        .sec-bullet-icon {
+            width: 36px;
+            height: 36px;
+            background: rgba(139, 92, 246, 0.1);
+            color: var(--secondary);
+            border-radius: 10px;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            flex-shrink: 0;
+        }
+
+        .sec-bullet-text h4 {
+            font-size: 1.1rem;
+            margin-bottom: 0.25rem;
+        }
+
+        .sec-bullet-text p {
+            font-size: 0.88rem;
+            color: var(--text-muted);
+            line-height: 1.4;
+        }
+
+        /* OUTCOMES & METRICS SLIDE (SLIDE 7) */
+        .metrics-grid {
+            display: grid;
+            grid-template-columns: repeat(3, 1fr);
+            gap: 2rem;
+        }
+
+        .metric-card {
+            background: rgba(255, 255, 255, 0.01);
+            border: 1px solid var(--border-color);
+            border-radius: 20px;
+            padding: 2.5rem 1.5rem;
+            text-align: center;
+            transition: var(--transition);
+        }
+
+        .metric-card:hover {
+            transform: scale(1.03);
+            border-color: var(--accent);
+            box-shadow: 0 15px 30px rgba(16, 185, 129, 0.15);
+        }
+
+        .metric-number {
+            font-family: 'Outfit', sans-serif;
+            font-size: 3.5rem;
+            font-weight: 800;
+            background: linear-gradient(135deg, var(--accent) 0%, var(--primary) 100%);
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+            margin-bottom: 0.75rem;
+        }
+
+        .metric-label {
+            font-family: 'Outfit', sans-serif;
+            font-weight: 600;
+            font-size: 1.15rem;
+            margin-bottom: 0.5rem;
+        }
+
+        .metric-desc {
+            font-size: 0.88rem;
+            color: var(--text-muted);
+            line-height: 1.4;
+        }
+
+        /* BOTTOM PROGRESS BAR & STAGE CONTROLS */
+        footer {
+            padding: 1.5rem 3rem 2.5rem 3rem;
+            z-index: 10;
+        }
+
+        .footer-controls {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 1.5rem;
+        }
+
+        .slide-counter {
+            font-family: 'Outfit', sans-serif;
+            font-size: 0.95rem;
+            font-weight: 600;
+            opacity: 0.8;
+            letter-spacing: 0.05em;
+        }
+
+        .navigation-btns {
+            display: flex;
+            gap: 1rem;
+        }
+
+        .btn-nav {
+            background: var(--glass-bg);
+            border: 1px solid var(--border-color);
+            color: var(--text-main);
+            padding: 0.65rem 1.25rem;
+            border-radius: 12px;
+            font-family: 'Outfit', sans-serif;
+            font-weight: 600;
+            font-size: 0.9rem;
+            cursor: pointer;
+            transition: var(--transition);
+            display: flex;
+            align-items: center;
+            gap: 0.5rem;
+            box-shadow: 0 4px 6px var(--glass-shadow);
+        }
+
+        .btn-nav:hover {
+            border-color: var(--primary);
+            background: rgba(59, 130, 246, 0.05);
+        }
+
+        .btn-nav svg {
+            width: 16px;
+            height: 16px;
+            fill: currentColor;
+        }
+
+        .progress-bar-container {
+            width: 100%;
+            height: 6px;
+            background: var(--border-color);
+            border-radius: 10px;
+            overflow: hidden;
+        }
+
+        .progress-bar-fill {
+            height: 100%;
+            width: 14.2%;
+            background: linear-gradient(90deg, var(--primary) 0%, var(--secondary) 100%);
+            border-radius: 10px;
+            transition: width 0.4s ease;
+        }
+
+        /* SPEAKER NOTES SIDE DRAWER */
+        .notes-drawer {
+            position: fixed;
+            top: 0;
+            right: 0;
+            width: 360px;
+            height: 100%;
+            background: var(--glass-bg);
+            border-left: 1px solid var(--border-color);
+            box-shadow: -10px 0 30px rgba(0,0,0,0.5);
+            z-index: 100;
+            transform: translateX(100%);
+            transition: transform 0.4s cubic-bezier(0.16, 1, 0.3, 1);
+            backdrop-filter: blur(24px);
+            -webkit-backdrop-filter: blur(24px);
+            display: flex;
+            flex-direction: column;
+        }
+
+        .notes-drawer.open {
+            transform: translateX(0);
+        }
+
+        .notes-header {
+            padding: 1.5rem;
+            border-bottom: 1px solid var(--border-color);
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+        }
+
+        .notes-header h3 {
+            display: flex;
+            align-items: center;
+            gap: 0.5rem;
+            font-size: 1.15rem;
+        }
+
+        .notes-body {
+            flex-grow: 1;
+            padding: 1.5rem;
+            overflow-y: auto;
+            line-height: 1.6;
+        }
+
+        .note-item {
+            display: none;
+            font-size: 0.95rem;
+        }
+
+        .note-item.active {
+            display: block;
+            animation: fadeIn 0.3s ease forwards;
+        }
+
+        .note-item h4 {
+            color: var(--primary);
+            margin-bottom: 0.75rem;
+            font-size: 1rem;
+        }
+
+        .note-item ul {
+            margin-left: 1.25rem;
+            margin-bottom: 1rem;
+        }
+
+        .note-item li {
+            margin-bottom: 0.5rem;
+            color: var(--text-main);
+        }
+
+        .notes-shortcut-tip {
+            font-size: 0.75rem;
+            color: var(--text-muted);
+            border-top: 1px solid var(--border-color);
+            padding-top: 1rem;
+            margin-top: 1rem;
+        }
+
+        .notes-drawer-close-btn {
+            background: transparent;
+            border: none;
+            color: var(--text-main);
+            cursor: pointer;
+        }
+
+        /* KEYBOARD TIP HELPER */
+        .keyboard-tip-hud {
+            position: absolute;
+            bottom: 6.5rem;
+            left: 50%;
+            transform: translateX(-50%);
+            background: rgba(0,0,0,0.6);
+            border: 1px solid rgba(255,255,255,0.05);
+            padding: 0.4rem 1rem;
+            border-radius: 20px;
+            font-size: 0.75rem;
+            color: var(--text-muted);
+            display: flex;
+            gap: 0.5rem;
+            align-items: center;
+            pointer-events: none;
+            opacity: 0;
+            transition: opacity 0.5s ease;
+            z-index: 10;
+        }
+
+        .keyboard-tip-hud.show {
+            opacity: 1;
+        }
+
+        .kbd-btn {
+            background: #1e293b;
+            border: 1px solid #334155;
+            padding: 0.1rem 0.35rem;
+            border-radius: 4px;
+            color: #fff;
+            font-weight: bold;
+        }
+
+        /* ANIMATIONS & KEYFRAMES */
+        @keyframes fadeIn {
+            from { opacity: 0; transform: translateY(10px); }
+            to { opacity: 1; transform: translateY(0); }
+        }
+
+        @keyframes hero-title-glow {
+            from { text-shadow: 0 0 20px rgba(59, 130, 246, 0); }
+            to { text-shadow: 0 0 20px rgba(59, 130, 246, 0.2); }
+        }
+
+        /* RESPONSIVENESS */
+        @media (max-width: 968px) {
+            .slides-container { height: 680px; }
+            .slide { padding: 1.5rem; }
+            .slide-title { font-size: 1.75rem; }
+            .features-grid { grid-template-columns: 1fr 1fr; gap: 1rem; }
+            .comparison-grid { grid-template-columns: 1fr; gap: 1rem; }
+            .showcase-layout { grid-template-columns: 1fr; height: auto; }
+            .security-layout { grid-template-columns: 1fr; }
+            .metrics-grid { grid-template-columns: 1fr; gap: 1rem; }
+            header { padding: 1rem; }
+            main { padding: 0.5rem; }
+            footer { padding: 1rem; }
+        }
+    </style>
+</head>
+<body>
+
+    <!-- Ambient glow backdrops -->
+    <div class="ambient-glow"></div>
+    <div class="ambient-glow-2"></div>
+
+    <!-- Top Header -->
+    <header>
+        <div class="logo-container">
+            <div class="logo-badge">DAJ</div>
+            <div class="logo-text">Direction des Affaires Juridiques</div>
+        </div>
+        <div class="controls-top">
+            <button class="btn-icon" id="themeToggleBtn" title="Changer le thème">
+                <!-- Theme toggle Sun icon -->
+                <svg viewBox="0 0 24 24" id="themeIcon">
+                    <path d="M12 7c-2.76 0-5 2.24-5 5s2.24 5 5 5 5-2.24 5-5-2.24-5-5-5zM2 13h2c.55 0 1-.45 1-1s-.45-1-1-1H2c-.55 0-1 .45-1 1s.45 1 1 1zm18 0h2c.55 0 1-.45 1-1s-.45-1-1-1h-2c-.55 0-1 .45-1 1s.45 1 1 1zM11 2v2c0 .55.45 1 1 1s1-.45 1-1V2c0-.55-.45-1-1-1s-1 .45-1 1zm0 18v2c0 .55.45 1 1 1s1-.45 1-1v-2c0-.55-.45-1-1-1s-1 .45-1 1zM5.99 4.58c-.39-.39-1.03-.39-1.41 0s-.39 1.03 0 1.41l1.06 1.06c.39.39 1.03.39 1.41 0s.39-1.03 0-1.41L5.99 4.58zm12.37 12.37c-.39-.39-1.03-.39-1.41 0s-.39 1.03 0 1.41l1.06 1.06c.39.39 1.03.39 1.41 0s.39-1.03 0-1.41l-1.06-1.06zm1.06-10.96c.39-.39.39-1.03 0-1.41s-1.03-.39-1.41 0l-1.06 1.06c-.39.39-.39 1.03 0 1.41s1.03.39 1.41 0l1.06-1.06zM7.05 18.01c.39-.39.39-1.03 0-1.41s-1.03-.39-1.41 0l-1.06 1.06c-.39.39-.39 1.03 0 1.41s1.03.39 1.41 0l1.06-1.06z"/>
+                </svg>
+            </button>
+            <button class="btn-icon" id="notesToggleBtn" title="Notes de présentation (Raccourci: S)">
+                <!-- Document/Note icon -->
+                <svg viewBox="0 0 24 24">
+                    <path d="M14 2H6c-1.1 0-1.99.9-1.99 2L4 20c0 1.1.89 2 1.99 2H18c1.1 0 2-.9 2-2V8l-6-6zm2 16H8v-2h8v2zm0-4H8v-2h8v2zm-3-5V3.5L18.5 9H13z"/>
+                </svg>
+            </button>
+        </div>
+    </header>
+
+    <!-- Main Presentation Stage -->
+    <main>
+        <div class="slides-container">
+
+            <!-- SLIDE 1: TITLE SLIDE -->
+            <div class="slide slide-title-layout active" id="slide1">
+                <div class="slide-content" style="align-items: center;">
+                    <div class="logo-badge" style="font-size: 1.5rem; padding: 0.65rem 1.25rem; margin-bottom: 2rem;">DAJ PLATFORME</div>
+                    <h1 class="main-hero-title">Gestion de Dossiers Juridiques</h1>
+                    <p class="main-subtitle">Modernisation et numérisation des processus de suivi juridique, de gestion documentaire et d'audit.</p>
+                    
+                    <div class="presentation-meta">
+                        <div class="meta-item">
+                            <!-- User icon -->
+                            <svg viewBox="0 0 24 24" fill="currentColor"><path d="M12 12c2.21 0 4-1.79 4-4s-1.79-4-4-4-4 1.79-4 4 1.79 4 4 4zm0 2c-2.67 0-8 1.34-8 4v2h16v-2c0-2.66-5.33-4-8-4z"/></svg>
+                            <span>Présentation au Directeur Général</span>
+                        </div>
+                        <div class="meta-item">
+                            <!-- Calendar icon -->
+                            <svg viewBox="0 0 24 24" fill="currentColor"><path d="M19 3h-1V1h-2v2H8V1H6v2H5c-1.11 0-1.99.9-1.99 2L3 19c0 1.1.89 2 2 2h14c1.1 0 2-.9 2-2V5c0-1.1-.9-2-2-2zm0 16H5V8h14v11z"/></svg>
+                            <span id="metaDate">Août 2026</span>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- SLIDE 2: THE CHALLENGES -->
+            <div class="slide" id="slide2">
+                <div class="slide-header">
+                    <span class="slide-tag">Contexte et Enjeux</span>
+                    <h2 class="slide-title">Le Défi de la Gestion Traditionnelle</h2>
+                </div>
+                <div class="slide-content">
+                    <div class="comparison-grid">
+                        <div class="comp-card before">
+                            <h3>
+                                <!-- Warning icon -->
+                                <svg viewBox="0 0 24 24" style="width:24px; height:24px; fill:currentColor;"><path d="M1 21h22L12 2 1 21zm12-3h-2v-2h2v2zm0-4h-2v-4h2v4z"/></svg>
+                                Avant : Processus Physiques
+                            </h3>
+                            <ul class="comp-list">
+                                <li><strong>Risques de perte :</strong> Documents stockés uniquement au format physique, vulnérables aux dommages ou égarements.</li>
+                                <li><strong>Recherches laborieuses :</strong> Aucun index de recherche rapide, nécessitant de parcourir les archives.</li>
+                                <li><strong>Manque d'audit :</strong> Impossibilité de tracer qui a consulté, modifié ou supprimé un document juridique.</li>
+                                <li><strong>Accessibilité limitée :</strong> Dossiers accessibles par une seule personne à la fois sur un site physique unique.</li>
+                            </ul>
+                        </div>
+                        <div class="comp-card after">
+                            <h3>
+                                <!-- Verified icon -->
+                                <svg viewBox="0 0 24 24" style="width:24px; height:24px; fill:currentColor;"><path d="M12 2C6.48 2 2 6.48 2 12s4.48 10 10 10 10-4.48 10-10S17.52 2 12 2zm-2 15l-5-5 1.41-1.41L10 14.17l7.59-7.59L19 8l-9 9z"/></svg>
+                                Aujourd'hui : Plateforme Numérique
+                            </h3>
+                            <ul class="comp-list">
+                                <li><strong>Sécurisation totale :</strong> Numérisation et stockage centralisé avec association des métadonnées.</li>
+                                <li><strong>Recherche instantanée :</strong> Accès direct par mot-clé, catégorie ou identifiant unique du dossier (Case ID).</li>
+                                <li><strong>Traçabilité complète :</strong> Historique complet (Audit Log) de chaque opération effectuée.</li>
+                                <li><strong>Accès contrôlé :</strong> Connexion sécurisée avec des rôles utilisateurs et des privilèges spécifiques (Standard vs Admin).</li>
+                            </ul>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- SLIDE 3: THE SOLUTION -->
+            <div class="slide" id="slide3">
+                <div class="slide-header">
+                    <span class="slide-tag">La Solution DAJ</span>
+                    <h2 class="slide-title">Une Plateforme Moderne et Intégrée</h2>
+                </div>
+                <div class="slide-content">
+                    <div class="features-grid">
+                        <div class="feat-card">
+                            <div class="feat-icon-wrapper">
+                                <!-- Box/Database icon -->
+                                <svg viewBox="0 0 24 24" style="width: 24px; height: 24px; fill: currentColor;"><path d="M12 2C6.48 2 2 6.48 2 12s4.48 10 10 10 10-4.48 10-10S17.52 2 12 2zm-1 17.93c-3.95-.49-7-3.85-7-7.93 0-.62.08-1.21.21-1.79L9 15v1c0 1.1.9 2 2 2v1.93zm6.9-2.53c-.26-.81-1-1.4-1.9-1.4h-1v-3c0-.55-.45-1-1-1h-6v-2h2c.55 0 1-.45 1-1V7h2c1.1 0 2-.9 2-2v-.41c2.93 1.19 5 4.06 5 7.41 0 2.08-.8 3.97-2.1 5.39z"/></svg>
+                            </div>
+                            <h3>Centralisation</h3>
+                            <p>Toutes les métadonnées et pièces jointes des dossiers juridiques regroupées de façon structurée.</p>
+                        </div>
+                        <div class="feat-card">
+                            <div class="feat-icon-wrapper">
+                                <!-- Shield icon -->
+                                <svg viewBox="0 0 24 24" style="width: 24px; height: 24px; fill: currentColor;"><path d="M12 1L3 5v6c0 5.55 3.84 10.74 9 12 5.16-1.26 9-6.45 9-12V5l-9-4zm0 10.99h7c-.53 4.12-3.28 7.79-7 8.94V12H5V6.3l7-3.11v8.8z"/></svg>
+                            </div>
+                            <h3>Sécurité Avancée</h3>
+                            <p>Droits restreints, isolation stricte en base de données et sécurisation du système de fichiers physique.</p>
+                        </div>
+                        <div class="feat-card">
+                            <div class="feat-icon-wrapper">
+                                <!-- Activity icon -->
+                                <svg viewBox="0 0 24 24" style="width: 24px; height: 24px; fill: currentColor;"><path d="M19 3H5c-1.1 0-2 .9-2 2v14c0 1.1.9 2 2 2h14c1.1 0 2-.9 2-2V5c0-1.1-.9-2-2-2zm-2 10h-4v4h-2v-4H7v-2h4V7h2v4h4v2z"/></svg>
+                            </div>
+                            <h3>Audit et Contrôle</h3>
+                            <p>Enregistrement automatique et inaltérable des suppressions de dossiers et d'utilisateurs.</p>
+                        </div>
+                        <div class="feat-card">
+                            <div class="feat-icon-wrapper">
+                                <!-- Search icon -->
+                                <svg viewBox="0 0 24 24" style="width: 24px; height: 24px; fill: currentColor;"><path d="M15.5 14h-.79l-.28-.27C15.41 12.59 16 11.11 16 9.5 16 5.91 13.09 3 9.5 3S3 5.91 3 9.5 5.91 16 9.5 16c1.61 0 3.09-.59 4.23-1.57l.27.28v.79l5 4.99L20.49 19l-4.99-5zm-6 0C7.01 14 5 11.99 5 9.5S7.01 5 9.5 5 14 7.01 14 9.5 11.99 14 9.5 14z"/></svg>
+                            </div>
+                            <h3>Recherche Rapide</h3>
+                            <p>Filtrage immédiat par catégorie, tags de dossiers, nom d'agent ou mots-clés spécifiques.</p>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- SLIDE 4: INTERACTIVE SHOWCASE (MOCKUPS) -->
+            <div class="slide" id="slide4">
+                <div class="slide-header">
+                    <span class="slide-tag">Démonstration Interface</span>
+                    <h2 class="slide-title">Expérience Utilisateur Intuitive</h2>
+                </div>
+                <div class="slide-content">
+                    <div class="showcase-layout">
+                        <div class="showcase-tabs">
+                            <button class="tab-btn active" onclick="switchMockup('dashboard', this)">
+                                Tableau de Bord Admin
+                                <span class="tab-arrow">→</span>
+                            </button>
+                            <button class="tab-btn" onclick="switchMockup('details', this)">
+                                Fiche Dossier (Case View)
+                                <span class="tab-arrow">→</span>
+                            </button>
+                            <button class="tab-btn" onclick="switchMockup('upload', this)">
+                                Nouveau Dossier
+                                <span class="tab-arrow">→</span>
+                            </button>
+                        </div>
+                        
+                        <!-- Mockup laptop screen -->
+                        <div class="mockup-display">
+                            <div class="mockup-header">
+                                <div class="mockup-dots">
+                                    <span class="mockup-dot red"></span>
+                                    <span class="mockup-dot yellow"></span>
+                                    <span class="mockup-dot green"></span>
+                                </div>
+                                <div class="mockup-address" id="mockupUrl">http://daj-app/dashboard</div>
+                                <div style="width: 32px;"></div> <!-- placeholder -->
+                            </div>
+                            
+                            <div class="mockup-body">
+                                
+                                <!-- Mockup Dashboard Screen -->
+                                <div class="mock-screen active" id="mock-dashboard">
+                                    <div class="mock-grid">
+                                        <div class="mock-card">
+                                            <div class="mock-card-label">Total Dossiers</div>
+                                            <div class="mock-card-val">124</div>
+                                        </div>
+                                        <div class="mock-card">
+                                            <div class="mock-card-label">En Cours</div>
+                                            <div class="mock-card-val" style="color: #f59e0b;">42</div>
+                                        </div>
+                                        <div class="mock-card">
+                                            <div class="mock-card-label">Agents Actifs</div>
+                                            <div class="mock-card-val" style="color: #10b981;">8</div>
+                                        </div>
+                                    </div>
+                                    <div style="flex-grow: 1; background: rgba(255,255,255,0.02); border-radius: 8px; padding: 0.5rem; border: 1px solid rgba(255,255,255,0.05);">
+                                        <div style="font-weight: 600; font-size: 0.8rem; margin-bottom: 0.5rem;">Dossiers Récents</div>
+                                        <table class="mock-table">
+                                            <thead>
+                                                <tr>
+                                                    <th>ID Dossier</th>
+                                                    <th>Catégorie</th>
+                                                    <th>Statut</th>
+                                                </tr>
+                                            </thead>
+                                            <tbody>
+                                                <tr>
+                                                    <td>DAJ-2026-0032</td>
+                                                    <td>Contentieux Fiscal</td>
+                                                    <td><span class="mock-badge">Résolu</span></td>
+                                                </tr>
+                                                <tr>
+                                                    <td>DAJ-2026-0033</td>
+                                                    <td>Marché Public</td>
+                                                    <td><span class="mock-badge" style="background: rgba(245,158,11,0.2); color: #f59e0b;">En Cours</span></td>
+                                                </tr>
+                                            </tbody>
+                                        </table>
+                                    </div>
+                                </div>
+
+                                <!-- Mockup Details Screen -->
+                                <div class="mock-screen" id="mock-details">
+                                    <div style="display: flex; justify-content: space-between; align-items: center; border-bottom: 1px solid rgba(255,255,255,0.1); padding-bottom: 0.4rem;">
+                                        <span style="font-weight: bold; font-size: 0.95rem; color: #60a5fa;">Dossier: DAJ-2026-0033</span>
+                                        <span class="mock-badge" style="background: rgba(245,158,11,0.2); color: #f59e0b;">Statut: En Cours</span>
+                                    </div>
+                                    <div style="display: grid; grid-template-columns: 1.2fr 1fr; gap: 0.75rem; font-size: 0.8rem; margin-top: 0.5rem;">
+                                        <div>
+                                            <p style="margin-bottom: 0.25rem;"><strong>Plaignant :</strong> Ministère des Finances</p>
+                                            <p style="margin-bottom: 0.25rem;"><strong>Catégorie :</strong> Marché Public</p>
+                                            <p style="margin-bottom: 0.25rem;"><strong>Agent Assigné :</strong> Me. Raymond</p>
+                                        </div>
+                                        <div style="background: #111827; padding: 0.5rem; border-radius: 8px; border: 1px solid rgba(255,255,255,0.05);">
+                                            <p style="font-weight: 600; font-size: 0.75rem; margin-bottom: 0.25rem; color: #10b981;">Fichiers Joints (Stockage Sécurisé)</p>
+                                            <ul style="list-style: none; padding-left: 0;">
+                                                <li style="font-size: 0.7rem; margin-bottom: 0.2rem; display: flex; align-items: center; gap: 0.25rem;">
+                                                    📄 contrat_final_signe.pdf <span style="color: #9ca3af;">(2.4 Mo)</span>
+                                                </li>
+                                                <li style="font-size: 0.7rem; display: flex; align-items: center; gap: 0.25rem;">
+                                                    📄 correspondance_dgi.pdf <span style="color: #9ca3af;">(850 Ko)</span>
+                                                </li>
+                                            </ul>
+                                        </div>
+                                    </div>
+                                    <div style="font-size: 0.75rem; background: #111827; padding: 0.5rem; border-radius: 8px; border: 1px solid rgba(255,255,255,0.05);">
+                                        <strong>Description de la plainte :</strong> Audit requis sur l'exécution contractuelle du lot 3 relatif aux équipements informatiques.
+                                    </div>
+                                </div>
+
+                                <!-- Mockup New Case Screen -->
+                                <div class="mock-screen" id="mock-upload">
+                                    <div style="font-weight: bold; font-size: 0.9rem; margin-bottom: 0.5rem;">Créer un Nouveau Dossier</div>
+                                    <div style="display: grid; grid-template-columns: 1fr 1fr; gap: 0.75rem; font-size: 0.75rem;">
+                                        <div>
+                                            <label style="display: block; margin-bottom: 0.2rem; color: #9ca3af;">Identifiant Dossier (Case ID)</label>
+                                            <input type="text" value="DAJ-2026-0034" disabled style="width: 100%; padding: 0.35rem; background: #1f2937; border: 1px solid rgba(255,255,255,0.1); border-radius: 4px; color: #fff;">
+                                        </div>
+                                        <div>
+                                            <label style="display: block; margin-bottom: 0.2rem; color: #9ca3af;">Plaignant</label>
+                                            <input type="text" placeholder="Entrez le plaignant" style="width: 100%; padding: 0.35rem; background: #1f2937; border: 1px solid rgba(255,255,255,0.1); border-radius: 4px; color: #fff;">
+                                        </div>
+                                        <div style="grid-column: span 2;">
+                                            <label style="display: block; margin-bottom: 0.2rem; color: #9ca3af;">Documents Associés (Glisser & Déposer)</label>
+                                            <div style="border: 2px dashed #3b82f6; border-radius: 6px; padding: 1rem; text-align: center; color: #3b82f6; cursor: pointer; background: rgba(59,130,246,0.05);">
+                                                📂 Cliquez pour joindre des fichiers PDF, PNG, JPG...
+                                            </div>
+                                        </div>
+                                    </div>
+                                    <button style="align-self: flex-end; background: #3b82f6; border: none; color: #fff; padding: 0.4rem 1.25rem; border-radius: 6px; font-weight: bold; cursor: pointer; font-size: 0.75rem; margin-top: 0.25rem;">
+                                        Enregistrer le Dossier
+                                    </button>
+                                </div>
+                                
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- SLIDE 5: TECHNICAL ARCHITECTURE -->
+            <div class="slide" id="slide5">
+                <div class="slide-header">
+                    <span class="slide-tag">Architecture & Fonctionnement</span>
+                    <h2 class="slide-title">Une Chaîne Technique Transparente</h2>
+                </div>
+                <div class="slide-content">
+                    <div class="stack-layout">
+                        <div class="diagram-container">
+                            <div class="diagram-node active" id="node-front" onclick="activateNode('front', 'Navigateur Client (HTML5 / Jinja2)', 'Interface web moderne construite à base de templates dynamiques sécurisés, d\'alertes ergonomiques avec le module Rich, et d\'un design fluide compatible tous terminaux.')">
+                                <div class="diagram-node-title">Interface Client</div>
+                                <div class="diagram-node-subtitle">HTML5 / CSS / Vanilla JS</div>
+                            </div>
+                            <div class="diagram-arrow-connector"></div>
+                            <div class="diagram-node" id="node-backend" onclick="activateNode('backend', 'Serveur Backend Flask (Python)', 'Le moteur applicatif gère la session utilisateur, filtre et sanitize les chargements de fichiers (anti-directory traversal), puis orchestre les appels SQL via l\'ORM.')">
+                                <div class="diagram-node-title">Moteur Flask</div>
+                                <div class="diagram-node-subtitle">Python / Werkzeug / login</div>
+                            </div>
+                            <div class="diagram-arrow-connector"></div>
+                            <div class="diagram-node" id="node-orm" onclick="activateNode('orm', 'ORM SQLAlchemy', 'Couche d\'abstraction orientée objet permettant d\'interagir avec les tables PostgreSQL de façon sécurisée (prévention des injections SQL) et transparente.')">
+                                <div class="diagram-node-title">ORM SQLAlchemy</div>
+                                <div class="diagram-node-subtitle">Modèles Objets Python</div>
+                            </div>
+                            <div class="diagram-arrow-connector"></div>
+                            <div class="diagram-node" id="node-db" onclick="activateNode('db', 'PostgreSQL Database', 'Le stockage robuste des métadonnées sous schéma public. Les fonctions Security Definer intégrées garantissent un niveau d\'isolation et d\'audit maximal.')">
+                                <div class="diagram-node-title">PostgreSQL</div>
+                                <div class="diagram-node-subtitle">Stockage & Procédures</div>
+                            </div>
+                        </div>
+
+                        <div class="architecture-explanation-panel" id="archPanel">
+                            <h4 id="archTitle">Interface Client</h4>
+                            <p id="archDesc">Interface web moderne construite à base de templates dynamiques sécurisés, d'alertes ergonomiques avec le module Rich, et d'un design fluide compatible tous terminaux.</p>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- SLIDE 6: FOCUS SECURITY -->
+            <div class="slide" id="slide6">
+                <div class="slide-header">
+                    <span class="slide-tag">Sécurité & Conformité</span>
+                    <h2 class="slide-title">Sécurité des Données au Cœur du Système</h2>
+                </div>
+                <div class="slide-content">
+                    <div class="security-layout">
+                        <div class="security-badge-showcase">
+                            <div class="security-shield-icon">
+                                <svg viewBox="0 0 24 24" style="width: 80px; height: 80px; fill: currentColor;">
+                                    <path d="M12 1L3 5v6c0 5.55 3.84 10.74 9 12 5.16-1.26 9-6.45 9-12V5l-9-4zm0 2.18l7 3.12v4.88c0 4.22-2.92 8.21-7 9.28-4.08-1.07-7-5.06-7-9.28V6.3l7-3.12z"/>
+                                </svg>
+                            </div>
+                            <div>
+                                <h3 style="font-size: 1.5rem; margin-bottom: 0.5rem;">Conformité & Intégrité</h3>
+                                <p style="font-size: 0.88rem; color: var(--text-muted);">Protection et traçabilité pour tous les documents officiels.</p>
+                            </div>
+                        </div>
+                        
+                        <div class="security-bullets">
+                            <div class="sec-bullet">
+                                <div class="sec-bullet-icon">🔒</div>
+                                <div class="sec-bullet-text">
+                                    <h4>Fonctions de Sécurité Définies (Security Definer)</h4>
+                                    <p>Les opérations délicates au niveau PostgreSQL s'exécutent via des fonctions sécurisées pour limiter strictement les droits en écriture directe.</p>
+                                </div>
+                            </div>
+                            <div class="sec-bullet">
+                                <div class="sec-bullet-icon">👤</div>
+                                <div class="sec-bullet-text">
+                                    <h4>Rôles d'Accès Stricts (RBAC)</h4>
+                                    <p>Séparation fonctionnelle stricte entre les agents juridiques (rôle standard) et les administrateurs du système de base de données.</p>
+                                </div>
+                            </div>
+                            <div class="sec-bullet">
+                                <div class="sec-bullet-icon">📝</div>
+                                <div class="sec-bullet-text">
+                                    <h4>Journal d'Audit Actif</h4>
+                                    <p>Toute suppression d'un utilisateur ou retrait de dossier laisse une trace d'audit inaltérable dans la table <code>public.loggings</code>.</p>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- SLIDE 7: VALUE & BILLAN -->
+            <div class="slide" id="slide7">
+                <div class="slide-header">
+                    <span class="slide-tag">Bilan et Impact</span>
+                    <h2 class="slide-title">Indicateurs Majeurs de Succès</h2>
+                </div>
+                <div class="slide-content">
+                    <div class="metrics-grid">
+                        <div class="metric-card">
+                            <div class="metric-number">0%</div>
+                            <div class="metric-label">Perte de Fichiers</div>
+                            <div class="metric-desc">Toutes les pièces jointes sont liées à un dossier unique et persistées de manière redondante.</div>
+                        </div>
+                        <div class="metric-card" style="border-color: var(--secondary);">
+                            <div class="metric-number" style="background: linear-gradient(135deg, var(--secondary) 0%, var(--primary) 100%); -webkit-background-clip: text; -webkit-text-fill-color: transparent;">&lt; 1s</div>
+                            <div class="metric-label">Temps d'Accès</div>
+                            <div class="metric-desc">Recherche multicritère instantanée au lieu de plusieurs minutes dans des rayonnages physiques.</div>
+                        </div>
+                        <div class="metric-card">
+                            <div class="metric-number">100%</div>
+                            <div class="metric-label">Audit-Compliant</div>
+                            <div class="metric-desc">Journalisation ininterrompue de chaque action sensible effectuée par les agents.</div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+        </div>
+    </main>
+
+    <!-- Navigation tips and helper -->
+    <div class="keyboard-tip-hud" id="keyboardTip">
+        <span>Navigation : </span>
+        <span class="kbd-btn">←</span>
+        <span class="kbd-btn">→</span>
+        <span> ou </span>
+        <span class="kbd-btn">Espace</span>
+        <span> | Notes : </span>
+        <span class="kbd-btn">S</span>
+    </div>
+
+    <!-- Bottom Footer Progress & Control Area -->
+    <footer>
+        <div class="footer-controls">
+            <div class="slide-counter" id="slideCounter">1 / 7</div>
+            <div class="navigation-btns">
+                <button class="btn-nav" onclick="navigateSlide(-1)">
+                    <!-- Arrow left icon -->
+                    <svg viewBox="0 0 24 24"><path d="M15.41 7.41L14 6l-6 6 6 6 1.41-1.41L10.83 12z"/></svg>
+                    Précédent
+                </button>
+                <button class="btn-nav" onclick="navigateSlide(1)">
+                    Suivant
+                    <!-- Arrow right icon -->
+                    <svg viewBox="0 0 24 24"><path d="M10 6L8.59 7.41 13.17 12l-4.58 4.59L10 18l6-6z"/></svg>
+                </button>
+            </div>
+        </div>
+        <div class="progress-bar-container">
+            <div class="progress-bar-fill" id="progressBar"></div>
+        </div>
+    </footer>
+
+    <!-- Presenter Notes Side Drawer -->
+    <div class="notes-drawer" id="notesDrawer">
+        <div class="notes-header">
+            <h3>
+                <!-- Notes document icon -->
+                <svg viewBox="0 0 24 24" style="width: 20px; height: 20px; fill: currentColor;"><path d="M14 2H6c-1.1 0-1.99.9-1.99 2L4 20c0 1.1.89 2 1.99 2H18c1.1 0 2-.9 2-2V8l-6-6zm2 16H8v-2h8v2zm0-4H8v-2h8v2zm-3-5V3.5L18.5 9H13z"/></svg>
+                Notes du Présentateur
+            </h3>
+            <button class="notes-drawer-close-btn" onclick="togglePresenterNotes()">
+                <!-- Close cross icon -->
+                <svg viewBox="0 0 24 24" style="width: 20px; height: 20px; fill: currentColor;"><path d="M19 6.41L17.59 5 12 10.59 6.41 5 5 6.41 10.59 12 5 17.59 6.41 19 12 13.41 17.59 19 19 17.59 13.41 12z"/></svg>
+            </button>
+        </div>
+        <div class="notes-body">
+            
+            <!-- Note 1 -->
+            <div class="note-item active" id="note1">
+                <h4>Slide 1 : Titre et Introduction</h4>
+                <ul>
+                    <li>Saluer le Directeur Général et le remercier pour son temps.</li>
+                    <li>Introduire le sujet : Le projet de modernisation de la Direction des Affaires Juridiques (DAJ).</li>
+                    <li>Expliquer que le système vise à résoudre des problèmes d'archivage physique et de traçabilité en numérisant l'ensemble des dossiers de bout en bout.</li>
+                </ul>
+            </div>
+
+            <!-- Note 2 -->
+            <div class="note-item" id="note2">
+                <h4>Slide 2 : Contexte et Problématiques</h4>
+                <ul>
+                    <li>Mettre l'accent sur les douleurs de l'ancienne méthode : recherche manuelle lente, dossiers perdus dans les bureaux, impossibilité d'avoir une vue globale instantanée.</li>
+                    <li>Souligner que la nouvelle solution résout ces quatre points cardinaux (perte, recherche, audit, accès).</li>
+                </ul>
+            </div>
+
+            <!-- Note 3 -->
+            <div class="note-item" id="note3">
+                <h4>Slide 3 : La Proposition de Valeur</h4>
+                <ul>
+                    <li>Présenter les 4 piliers de l'application : Centralisation, Sécurité, Audit, Rapidité.</li>
+                    <li>Préciser que l'interface a été conçue pour être extrêmement simple, afin de minimiser le temps de formation des agents juridiques.</li>
+                </ul>
+            </div>
+
+            <!-- Note 4 -->
+            <div class="note-item" id="note4">
+                <h4>Slide 4 : Démonstration Interface</h4>
+                <ul>
+                    <li>Présenter l'ergonomie de l'application.</li>
+                    <li>Expliquer le Tableau de bord Admin : vision globale des dossiers et attribution.</li>
+                    <li>Détailler la Fiche Dossier (Case View) : liaison propre entre les informations d'un dossier et ses pièces jointes stockées de manière isolée.</li>
+                </ul>
+            </div>
+
+            <!-- Note 5 -->
+            <div class="note-item" id="note5">
+                <h4>Slide 5 : Architecture Technique</h4>
+                <ul>
+                    <li>Montrer le professionnalisme technique de l'application.</li>
+                    <li>Flask (Python) en backend assure une logique robuste et facile à maintenir.</li>
+                    <li>SQLAlchemy gère le dialogue propre avec la base de données.</li>
+                    <li>Le stockage physique sur lecteur configuré garantit qu'aucun document sensible ne traîne dans des dossiers temporaires.</li>
+                </ul>
+            </div>
+
+            <!-- Note 6 -->
+            <div class="note-item" id="note6">
+                <h4>Slide 6 : Focus Sécurité</h4>
+                <ul>
+                    <li>Rassurer le Directeur Général sur la sécurité des données sensibles.</li>
+                    <li>Parler des <em>Security Definer functions</em> : procédures au niveau DB qui empêchent les injections ou les accès non-autorisés.</li>
+                    <li>Insister sur l'Audit Log : chaque action importante (comme la suppression d'un utilisateur ou dossier) est gravée dans la base.</li>
+                </ul>
+            </div>
+
+            <!-- Note 7 -->
+            <div class="note-item" id="note7">
+                <h4>Slide 7 : Bilan et Perspectives</h4>
+                <ul>
+                    <li>Résumer l'impact du projet : zéro perte de dossiers, gain de temps massif (de plusieurs minutes à moins d'une seconde), et conformité légale totale (100% audité).</li>
+                    <li>Ouvrir la session de questions/réponses avec le Directeur Général.</li>
+                </ul>
+            </div>
+
+            <div class="notes-shortcut-tip">
+                💡 Astuce : Vous pouvez utiliser les flèches directionnelles <kbd class="kbd-btn">←</kbd> <kbd class="kbd-btn">→</kbd> de votre clavier pour naviguer à tout moment.
+            </div>
+        </div>
+    </div>
+
+    <!-- PRESENTATION SCRIPTS -->
+    <script>
+        let currentSlideIdx = 1;
+        const totalSlides = 7;
+        let isLightMode = false;
+
+        // Current Date formatting
+        const dateSpan = document.getElementById('metaDate');
+        if (dateSpan) {
+            const dateOptions = { month: 'long', year: 'numeric' };
+            dateSpan.textContent = new Date().toLocaleDateString('fr-FR', dateOptions);
+        }
+
+        // Initialize Keyboard tooltip display briefly
+        setTimeout(() => {
+            const tip = document.getElementById('keyboardTip');
+            tip.classList.add('show');
+            setTimeout(() => {
+                tip.classList.remove('show');
+            }, 6000);
+        }, 1500);
+
+        // Slide Navigation
+        function navigateSlide(direction) {
+            // Remove active classes
+            const currentSlide = document.getElementById(`slide${currentSlideIdx}`);
+            const currentNote = document.getElementById(`note${currentSlideIdx}`);
+            
+            if (currentSlide) {
+                currentSlide.classList.remove('active');
+                if (direction > 0) {
+                    currentSlide.classList.add('previous');
+                } else {
+                    currentSlide.classList.remove('previous');
+                }
+            }
+            if (currentNote) currentNote.classList.remove('active');
+
+            // Calculate next index
+            currentSlideIdx += direction;
+            if (currentSlideIdx < 1) currentSlideIdx = 1;
+            if (currentSlideIdx > totalSlides) currentSlideIdx = totalSlides;
+
+            // Apply active to new slide
+            const nextSlide = document.getElementById(`slide${currentSlideIdx}`);
+            const nextNote = document.getElementById(`note${currentSlideIdx}`);
+            
+            if (nextSlide) {
+                nextSlide.classList.remove('previous');
+                nextSlide.classList.add('active');
+            }
+            if (nextNote) nextNote.classList.add('active');
+
+            // Update DOM Controls
+            document.getElementById('slideCounter').textContent = `${currentSlideIdx} / ${totalSlides}`;
+            
+            // Update Progress Bar
+            const progressPercent = (currentSlideIdx / totalSlides) * 100;
+            document.getElementById('progressBar').style.width = `${progressPercent}%`;
+        }
+
+        // Keyboard Navigation handler
+        document.addEventListener('keydown', (e) => {
+            if (e.key === 'ArrowRight' || e.key === ' ' || e.key === 'PageDown') {
+                e.preventDefault();
+                navigateSlide(1);
+            } else if (e.key === 'ArrowLeft' || e.key === 'Backspace' || e.key === 'PageUp') {
+                e.preventDefault();
+                navigateSlide(-1);
+            } else if (e.key.toLowerCase() === 's') {
+                e.preventDefault();
+                togglePresenterNotes();
+            }
+        });
+
+        // Presenter Notes Drawer Toggle
+        function togglePresenterNotes() {
+            const drawer = document.getElementById('notesDrawer');
+            drawer.classList.toggle('open');
+        }
+
+        document.getElementById('notesToggleBtn').addEventListener('click', togglePresenterNotes);
+
+        // Theme Toggle (Light / Dark)
+        const themeToggleBtn = document.getElementById('themeToggleBtn');
+        themeToggleBtn.addEventListener('click', () => {
+            isLightMode = !isLightMode;
+            if (isLightMode) {
+                document.body.setAttribute('data-theme', 'light');
+                themeToggleBtn.style.color = 'var(--secondary)';
+            } else {
+                document.body.removeAttribute('data-theme');
+                themeToggleBtn.style.color = 'var(--text-main)';
+            }
+        });
+
+        // Swipe Gestures Support (Mobile / Touch screens)
+        let touchstartX = 0;
+        let touchendX = 0;
+        
+        document.addEventListener('touchstart', e => {
+            touchstartX = e.changedTouches[0].screenX;
+        });
+
+        document.addEventListener('touchend', e => {
+            touchendX = e.changedTouches[0].screenX;
+            handleGesture();
+        });
+
+        function handleGesture() {
+            const threshold = 50;
+            if (touchendX < touchstartX - threshold) {
+                navigateSlide(1); // Swipe left -> Next
+            }
+            if (touchendX > touchstartX + threshold) {
+                navigateSlide(-1); // Swipe right -> Previous
+            }
+        }
+
+        // Mockup Switcher (Slide 4 Interactive tab)
+        function switchMockup(screenId, btnElement) {
+            // Set URL
+            const urlBar = document.getElementById('mockupUrl');
+            urlBar.textContent = `http://daj-app/${screenId}`;
+
+            // Reset buttons
+            const buttons = document.querySelectorAll('.tab-btn');
+            buttons.forEach(btn => btn.classList.remove('active'));
+            btnElement.classList.add('active');
+
+            // Reset screens
+            const screens = document.querySelectorAll('.mock-screen');
+            screens.forEach(screen => screen.classList.remove('active'));
+
+            // Show active screen
+            const activeScreen = document.getElementById(`mock-${screenId}`);
+            if (activeScreen) activeScreen.classList.add('active');
+        }
+
+        // Architecture Flow Diagram Interactivity (Slide 5)
+        function activateNode(nodeId, title, description) {
+            // Reset nodes
+            const nodes = document.querySelectorAll('.diagram-node');
+            nodes.forEach(node => node.classList.remove('active'));
+
+            // Active clicked node
+            const activeNode = document.getElementById(`node-${nodeId}`);
+            if (activeNode) activeNode.classList.add('active');
+
+            // Update explanation text
+            const archPanel = document.getElementById('archPanel');
+            const archTitle = document.getElementById('archTitle');
+            const archDesc = document.getElementById('archDesc');
+
+            archTitle.textContent = title;
+            archDesc.textContent = description;
+            
+            // Trigger quick pulsing scale animation
+            archPanel.style.transform = 'scale(1.02)';
+            setTimeout(() => {
+                archPanel.style.transform = 'scale(1)';
+            }, 150);
+        }
+    </script>
+</body>
+</html>
